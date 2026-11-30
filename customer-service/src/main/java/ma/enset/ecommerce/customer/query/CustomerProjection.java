@@ -45,10 +45,11 @@ public class CustomerProjection {
 
     @QueryHandler
     @Transactional(readOnly = true)
-    public List<CustomerResponse> handle(FindAllCustomersQuery query) {
-        return repository.findAll().stream()
+    public CustomerListResponse handle(FindAllCustomersQuery query) {
+        List<CustomerResponse> customers = repository.findAll().stream()
                 .sorted(Comparator.comparing(CustomerView::getId))
                 .map(CustomerView::toResponse)
                 .toList();
+        return new CustomerListResponse(customers);
     }
 }

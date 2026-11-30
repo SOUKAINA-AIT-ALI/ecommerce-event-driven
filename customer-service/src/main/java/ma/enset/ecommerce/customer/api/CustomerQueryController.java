@@ -1,6 +1,7 @@
 package ma.enset.ecommerce.customer.api;
 
 import ma.enset.ecommerce.customer.query.CustomerResponse;
+import ma.enset.ecommerce.customer.query.CustomerListResponse;
 import ma.enset.ecommerce.customer.query.FindAllCustomersQuery;
 import ma.enset.ecommerce.customer.query.FindCustomerByIdQuery;
 import org.axonframework.messaging.responsetypes.ResponseTypes;
@@ -26,7 +27,7 @@ public class CustomerQueryController {
     }
 
     @GetMapping("/{id}")
-    public CustomerResponse findById(@PathVariable UUID id) {
+    public CustomerResponse findById(@PathVariable("id") UUID id) {
         Optional<CustomerResponse> customer = queryGateway.query(
                 new FindCustomerByIdQuery(id), ResponseTypes.optionalInstanceOf(CustomerResponse.class)).join();
         return customer.orElseThrow(() ->
@@ -36,6 +37,8 @@ public class CustomerQueryController {
     @GetMapping
     public List<CustomerResponse> findAll() {
         return queryGateway.query(
-                new FindAllCustomersQuery(), ResponseTypes.multipleInstancesOf(CustomerResponse.class)).join();
+                new FindAllCustomersQuery(), ResponseTypes.instanceOf(CustomerListResponse.class))
+                .join()
+                .customers();
     }
 }

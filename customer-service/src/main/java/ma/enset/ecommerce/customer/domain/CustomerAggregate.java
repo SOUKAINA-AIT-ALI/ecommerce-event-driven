@@ -33,11 +33,11 @@ public class CustomerAggregate {
 
     @CommandHandler
     public void handle(UpdateCustomerCommand command) {
-        if (!customerId.equals(command.getCustomerId())) {
+        if (!customerId.equals(command.customerId())) {
             throw new IllegalArgumentException("Customer identifier does not match the aggregate");
         }
         AggregateLifecycle.apply(new CustomerUpdatedEvent(
-                customerId, command.getName(), command.getAddress(), command.getEmail(), command.getPhone()));
+                customerId, command.name(), command.address(), command.email(), command.phone()));
     }
 
     @EventSourcingHandler

@@ -38,7 +38,7 @@ public class CustomerCommandController {
 
     @PutMapping("/{id}")
     public ResponseEntity<Void> update(
-            @PathVariable UUID id,
+            @PathVariable("id") UUID id,
             @RequestBody @jakarta.validation.Valid CustomerRequest request) {
         commandGateway.sendAndWait(new UpdateCustomerCommand(
                 id, request.name(), request.address(), request.email(), request.phone()));
