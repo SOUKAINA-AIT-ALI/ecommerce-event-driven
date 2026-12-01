@@ -27,6 +27,10 @@ public class CustomerAggregate {
 
     @CommandHandler
     public CustomerAggregate(CreateCustomerCommand command) {
+        if (command.customerId() == null) {
+            throw new IllegalArgumentException("Customer identifier must not be null");
+        }
+        validateDetails(command.name(), command.address(), command.email(), command.phone());
         AggregateLifecycle.apply(new CustomerCreatedEvent(
                 command.customerId(), command.name(), command.address(), command.email(), command.phone()));
     }
@@ -36,6 +40,7 @@ public class CustomerAggregate {
         if (!customerId.equals(command.customerId())) {
             throw new IllegalArgumentException("Customer identifier does not match the aggregate");
         }
+        validateDetails(command.name(), command.address(), command.email(), command.phone());
         AggregateLifecycle.apply(new CustomerUpdatedEvent(
                 customerId, command.name(), command.address(), command.email(), command.phone()));
     }
@@ -56,5 +61,20 @@ public class CustomerAggregate {
         this.address = address;
         this.email = email;
         this.phone = phone;
+    }
+
+    private static void validateDetails(String name, String address, String email, String phone) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Customer name must not be blank");
+        }
+        if (address == null || address.isBlank()) {
+            throw new IllegalArgumentException("Customer address must not be blank");
+        }
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Customer email must not be blank");
+        }
+        if (phone == null || phone.isBlank()) {
+            throw new IllegalArgumentException("Customer phone must not be blank");
+        }
     }
 }

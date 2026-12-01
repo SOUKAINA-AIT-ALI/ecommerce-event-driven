@@ -23,6 +23,7 @@
         <spring-boot.version>3.5.16</spring-boot.version>
         <spring-cloud.version>2025.0.3</spring-cloud.version>
         <axon.version>4.12.3</axon.version>
+        <springdoc.version>2.10.1</springdoc.version>
     </properties>
 
     <dependencyManagement>
