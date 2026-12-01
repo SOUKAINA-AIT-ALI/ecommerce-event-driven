@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: analytics-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    streams:
+      application-id: ecommerce-order-analytics
+analytics:
+  topic:
+    orders: orders.created
+    results: orders.analytics.5s
+  window:
+    duration-ms: 5000
