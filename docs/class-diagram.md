@@ -136,7 +136,7 @@ classDiagram
         +UUID productId
         +int quantity
         +BigDecimal unitPrice
-        +BigDecimal discount
+        +BigDecimal discountPercent
     }
 
     class OrderStatus {
@@ -173,7 +173,7 @@ classDiagram
         <<Event>>
     }
 
-    OrderAggregate "1" *-- "1..*" OrderLine : lignes
+    OrderAggregate "1" *-- "2..*" OrderLine : lignes
     OrderAggregate --> OrderStatus : statut
     OrderAggregate ..> CreateOrderCommand : traite
     OrderAggregate ..> AddOrderLineCommand : traite
@@ -265,7 +265,7 @@ classDiagram
         +UUID productId
         +int quantity
         +BigDecimal unitPrice
-        +BigDecimal discount
+        +BigDecimal discountPercent
         +BigDecimal lineTotal
     }
 
@@ -337,7 +337,7 @@ classDiagram
 ## Notes de modélisation
 
 - Les noms d'attributs sont en anglais pour rester cohérents avec les identifiants Java ; les états reprennent ceux de l'énoncé : disponible, rupture, production, abandon et créé, activé, abandonné, en préparation, expédié, livré.
-- `customerId` et `productId` sont des références par identifiant vers les autres services. `OrderLine` conserve le prix unitaire et la remise appliqués à la commande afin que son historique ne change pas avec le catalogue.
+- `customerId` et `productId` sont des références par identifiant vers les autres services. `OrderLine` conserve le prix unitaire et la remise appliquée à la commande afin que son historique ne change pas avec le catalogue. Dans l'implémentation, la remise est un pourcentage entre 0 et 100.
 - `OrderPlacedIntegrationEvent` est le contrat Kafka consommé par l'analytics. L'événement métier Axon et le contrat Kafka sont distincts et n'ont pas à partager la même classe ou le même schéma.
 - Les classes `*View` sont des modèles de lecture CQRS, projetés à partir des événements et persistés dans la base de lecture de leur service. Axon Server stocke les événements des aggregates ; Kafka transporte les événements d'intégration.
 - Axon Server stocke les événements des aggregates et route les commandes Axon. Kafka transporte les événements d'intégration ; Analytics Service calcule le nombre et le montant total des commandes dans des fenêtres de 5 secondes.
