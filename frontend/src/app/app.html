@@ -1,0 +1,207 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#" (click)="$event.preventDefault()">
+      <span class="brand-mark">e</span>
+      <span>ecommerce<span class="brand-subtitle">EVENT PLATFORM</span></span>
+    </a>
+
+    <div class="nav-label">ESPACE DE TRAVAIL</div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <button [class.active]="section === 'customers'" (click)="selectSection('customers')">
+        <span class="nav-icon">♙</span> Clients
+      </button>
+      <button [class.active]="section === 'catalog'" (click)="selectSection('catalog')">
+        <span class="nav-icon">▦</span> Catalogue
+      </button>
+      <button [class.active]="section === 'orders'" (click)="selectSection('orders')">
+        <span class="nav-icon">▤</span> Commandes
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="status-dot"></span>
+      <span>Services connectés</span>
+      <span class="gateway-pill">API</span>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">COMMERCE DISTRIBUÉ</div>
+        <h1>{{ section === 'customers' ? 'Clients' : section === 'catalog' ? 'Catalogue' : 'Commandes' }}</h1>
+      </div>
+      <button class="refresh-button" type="button" (click)="refreshAll()" aria-label="Actualiser les données">↻ <span>Actualiser</span></button>
+    </header>
+
+    <section class="stats-grid" aria-label="Résumé des données">
+      <article class="stat-card">
+        <span class="stat-icon customers-icon">♙</span>
+        <div><span class="stat-label">Clients</span><strong>{{ customers.length }}</strong></div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon products-icon">▦</span>
+        <div><span class="stat-label">Produits</span><strong>{{ products.length }}</strong></div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-icon orders-icon">▤</span>
+        <div><span class="stat-label">Commandes</span><strong>{{ orders.length }}</strong></div>
+      </article>
+    </section>
+
+    @if (notice) {
+      <div class="message success-message" role="status">{{ notice }}</div>
+    }
+    @if (error) {
+      <div class="message error-message" role="alert">{{ error }}</div>
+    }
+
+    @if (section === 'customers') {
+      <section class="workspace-grid">
+        <article class="panel form-panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow">NOUVEAU PROFIL</div><h2>Ajouter un client</h2></div>
+            <span class="heading-mark">＋</span>
+          </div>
+          <form (ngSubmit)="createCustomer()">
+            <label>Nom complet<input name="customerName" [(ngModel)]="customerForm.name" required placeholder="Ex. Amina El Idrissi"></label>
+            <label>Email<input name="customerEmail" [(ngModel)]="customerForm.email" required type="email" placeholder="amina@example.ma"></label>
+            <label>Adresse<input name="customerAddress" [(ngModel)]="customerForm.address" required placeholder="Casablanca"></label>
+            <label>Téléphone<input name="customerPhone" [(ngModel)]="customerForm.phone" required placeholder="+212 6 00 00 00 00"></label>
+            <button class="primary-button" type="submit">Créer le client <span>→</span></button>
+          </form>
+        </article>
+
+        <article class="panel table-panel">
+          <div class="panel-heading">
+            <div><div class="eyebrow">RÉPERTOIRE</div><h2>Clients enregistrés</h2></div>
+            <span class="count-pill">{{ customers.length }} profils</span>
+          </div>
+          @if (customers.length === 0) {
+            <div class="empty-state"><span>♙</span><p>Aucun client pour le moment.</p></div>
+          } @else {
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>CLIENT</th><th>CONTACT</th><th>ADRESSE</th></tr></thead>
+                <tbody>
+                  @for (customer of customers; track customer.id) {
+                    <tr>
+                      <td><div class="person-cell"><span class="avatar">{{ customer.name.charAt(0).toUpperCase() }}</span><span><strong>{{ customer.name }}</strong><small>{{ customer.id.slice(0, 8) }}</small></span></div></td>
+                      <td><strong>{{ customer.email }}</strong><small>{{ customer.phone }}</small></td>
+                      <td>{{ customer.address }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </article>
+      </section>
+    }
+
+    @if (section === 'catalog') {
+      <section class="catalog-forms">
+        <article class="panel form-panel">
+          <div class="panel-heading"><div><div class="eyebrow">ORGANISATION</div><h2>Nouvelle catégorie</h2></div><span class="heading-mark">＋</span></div>
+          <form (ngSubmit)="createCategory()">
+            <label>Nom<input name="categoryName" [(ngModel)]="categoryForm.name" required placeholder="Ex. Informatique"></label>
+            <label>Description<input name="categoryDescription" [(ngModel)]="categoryForm.description" required placeholder="Description de la catégorie"></label>
+            <button class="primary-button" type="submit">Créer la catégorie <span>→</span></button>
+          </form>
+        </article>
+
+        <article class="panel form-panel">
+          <div class="panel-heading"><div><div class="eyebrow">NOUVEL ARTICLE</div><h2>Ajouter un produit</h2></div><span class="heading-mark">＋</span></div>
+          <form (ngSubmit)="createProduct()">
+            <label>Catégorie
+              <select name="productCategory" [(ngModel)]="productForm.categoryId" required>
+                <option value="" disabled>Choisir une catégorie</option>
+                @for (category of categories; track category.id) { <option [value]="category.id">{{ category.name }}</option> }
+              </select>
+            </label>
+            <label>Nom du produit<input name="productName" [(ngModel)]="productForm.name" required placeholder="Ex. Clavier mécanique"></label>
+            <div class="form-row">
+              <label>Prix (MAD)<input name="productPrice" [(ngModel)]="productForm.price" required type="number" min="0" step="0.01"></label>
+              <label>Stock<input name="productStock" [(ngModel)]="productForm.stockQuantity" required type="number" min="0"></label>
+            </div>
+            <button class="primary-button" type="submit" [disabled]="categories.length === 0">Créer le produit <span>→</span></button>
+          </form>
+        </article>
+      </section>
+
+      <article class="panel table-panel full-panel">
+        <div class="panel-heading"><div><div class="eyebrow">INVENTAIRE</div><h2>Produits disponibles</h2></div><span class="count-pill">{{ products.length }} articles</span></div>
+        @if (products.length === 0) {
+          <div class="empty-state"><span>▦</span><p>Ajoute une catégorie et son premier produit.</p></div>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>PRODUIT</th><th>CATÉGORIE</th><th>PRIX</th><th>STOCK</th><th>STATUT</th></tr></thead>
+              <tbody>
+                @for (product of products; track product.id) {
+                  <tr><td><strong>{{ product.name }}</strong><small>{{ product.id.slice(0, 8) }}</small></td><td>{{ product.categoryName || categoryName(product.categoryId) }}</td><td><strong>{{ product.price | number:'1.2-2' }} MAD</strong></td><td>{{ product.stockQuantity }}</td><td><span class="status-badge">{{ product.status }}</span></td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </article>
+    }
+
+    @if (section === 'orders') {
+      <section class="workspace-grid order-layout">
+        <article class="panel form-panel">
+          <div class="panel-heading"><div><div class="eyebrow">NOUVELLE TRANSACTION</div><h2>Créer une commande</h2></div><span class="heading-mark">＋</span></div>
+          <form (ngSubmit)="createOrder()">
+            <label>Client
+              <select name="orderCustomer" [(ngModel)]="orderForm.customerId" required>
+                <option value="" disabled>Choisir un client</option>
+                @for (customer of customers; track customer.id) { <option [value]="customer.id">{{ customer.name }}</option> }
+              </select>
+            </label>
+            <label>Adresse de livraison<input name="deliveryAddress" [(ngModel)]="orderForm.deliveryAddress" required placeholder="Adresse complète"></label>
+            <label>Date de livraison<input name="deliveryDate" [(ngModel)]="orderForm.deliveryDate" required type="datetime-local"></label>
+            <div class="line-heading"><strong>Lignes de commande</strong><span>2 minimum</span></div>
+            <label>Produit — ligne 1
+              <select name="firstProduct" [(ngModel)]="orderForm.firstProductId" required>
+                <option value="" disabled>Choisir un produit</option>
+                @for (product of products; track product.id) { <option [value]="product.id">{{ product.name }} · {{ product.price | number:'1.2-2' }} MAD</option> }
+              </select>
+            </label>
+            <label>Quantité<input name="firstQuantity" [(ngModel)]="orderForm.firstQuantity" required type="number" min="1"></label>
+            <label>Produit — ligne 2
+              <select name="secondProduct" [(ngModel)]="orderForm.secondProductId" required>
+                <option value="" disabled>Choisir un produit différent</option>
+                @for (product of products; track product.id) { <option [value]="product.id" [disabled]="product.id === orderForm.firstProductId">{{ product.name }} · {{ product.price | number:'1.2-2' }} MAD</option> }
+              </select>
+            </label>
+            <label>Quantité<input name="secondQuantity" [(ngModel)]="orderForm.secondQuantity" required type="number" min="1"></label>
+            <button class="primary-button" type="submit" [disabled]="customers.length === 0 || products.length < 2">Créer la commande <span>→</span></button>
+          </form>
+          @if (customers.length === 0 || products.length < 2) {
+            <p class="form-hint">Il faut au moins un client et deux produits dans le catalogue.</p>
+          }
+        </article>
+
+        <article class="panel table-panel">
+          <div class="panel-heading"><div><div class="eyebrow">ACTIVITÉ</div><h2>Commandes récentes</h2></div><span class="count-pill">{{ orders.length }} commandes</span></div>
+          @if (orders.length === 0) {
+            <div class="empty-state"><span>▤</span><p>Les commandes créées apparaîtront ici.</p></div>
+          } @else {
+            <div class="order-list">
+              @for (order of orders; track order.id) {
+                <article class="order-card">
+                  <div class="order-card-top"><span class="order-id">#{{ order.id.slice(0, 8) }}</span><span class="status-badge">{{ order.status }}</span></div>
+                  <div class="order-meta"><span>{{ order.lines.length }} lignes</span><span>Livraison {{ order.deliveryDate | date:'dd/MM/yyyy' }}</span></div>
+                  <div class="order-card-bottom"><span>{{ order.deliveryAddress }}</span><strong>{{ order.total | number:'1.2-2' }} MAD</strong></div>
+                </article>
+              }
+            </div>
+          }
+        </article>
+      </section>
+    }
+
+    <footer class="page-footer"><span>Event driven commerce</span><span>Commandes et lectures synchronisées par événements</span></footer>
+  </main>
+</div>
