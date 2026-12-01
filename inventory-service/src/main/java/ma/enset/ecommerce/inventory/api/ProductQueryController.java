@@ -36,7 +36,7 @@ public class ProductQueryController {
     }
 
     @GetMapping
-    public List<ProductResponse> findAll(@RequestParam(required = false) UUID categoryId) {
+    public List<ProductResponse> findAll(@RequestParam(name = "categoryId", required = false) UUID categoryId) {
         return queryGateway.query(new FindProductsQuery(categoryId), ResponseTypes.instanceOf(ProductListResponse.class))
                 .join().products();
     }
